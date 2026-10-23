@@ -1,0 +1,21 @@
+# Blueprint do Render: Web Service (Docker) no plano Free. Não usa banco de dados.
+# Dashboard: New → Blueprint → repositório do criador de currículo.
+
+services:
+  - type: web
+    name: criador-curriculo
+    runtime: docker
+    plan: free
+    region: ohio
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_BASE_URL
+        sync: false
+      - key: CONTACT_EMAIL
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false

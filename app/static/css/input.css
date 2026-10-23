@@ -1,0 +1,220 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+[x-cloak] {
+  display: none !important;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  body {
+    @apply bg-white font-sans text-navy antialiased;
+  }
+
+  /* Monitores grandes: aumenta a base rem para que layout e texto acompanhem a largura. */
+  @media (min-width: 1680px) {
+    html {
+      font-size: 106.25%;
+    }
+  }
+
+  @media (min-width: 2240px) {
+    html {
+      font-size: 118.75%;
+    }
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-brand ring-offset-2;
+  }
+}
+
+@layer components {
+  .shell {
+    @apply mx-auto w-full max-w-shell px-4 sm:px-6 lg:px-8 2xl:max-w-[84rem];
+  }
+
+  .skip-link {
+    @apply sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[80] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:shadow-card;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors duration-150;
+  }
+
+  .btn-primary {
+    @apply btn bg-accent text-navy hover:bg-accent-600 focus-visible:ring-accent;
+  }
+
+  .btn-navy {
+    @apply btn bg-navy text-white hover:bg-navy-800;
+  }
+
+  .btn-ghost {
+    @apply btn text-navy hover:bg-canvas;
+  }
+
+  .input {
+    @apply w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-navy placeholder:text-muted/80;
+  }
+
+  .chip {
+    @apply inline-flex items-center rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm text-navy transition-colors hover:border-brand hover:text-brand;
+  }
+
+  .section-kicker {
+    @apply text-xs font-semibold uppercase tracking-[0.14em] text-brand;
+  }
+
+  .btn:disabled {
+    @apply cursor-not-allowed opacity-40 hover:bg-transparent;
+  }
+
+  /* Folha do currículo: largura real de A4, reduzida via transform para caber na coluna. */
+  .resume-sheet {
+    @apply mx-auto bg-white text-[13px] leading-[1.5] text-slate-900 shadow-card;
+    width: 210mm;
+    min-height: 297mm;
+    transform-origin: top left;
+    padding: 16mm 15mm;
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+  }
+
+  .resume-empty {
+    @apply py-24 text-center text-sm text-muted;
+  }
+
+  .resume-header {
+    @apply mb-5;
+  }
+
+  .resume-name {
+    @apply text-[26px] font-bold leading-tight tracking-tight text-navy;
+  }
+
+  .resume-title {
+    @apply mt-1 text-[15px] font-medium text-brand;
+  }
+
+  .resume-contacts {
+    @apply mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[12px] text-slate-600;
+  }
+
+  .resume-contacts span + span::before {
+    content: "·";
+    @apply mr-3 text-slate-400;
+  }
+
+  .resume-section {
+    @apply mt-5;
+    break-inside: avoid-page;
+  }
+
+  .resume-heading {
+    @apply mb-2 border-b border-slate-200 pb-1 text-[12px] font-bold uppercase tracking-[0.12em] text-navy;
+  }
+
+  .resume-text {
+    @apply whitespace-pre-line text-slate-700;
+  }
+
+  .resume-item {
+    @apply mb-3;
+    break-inside: avoid;
+  }
+
+  .resume-item-head {
+    @apply flex flex-wrap items-baseline justify-between gap-x-4;
+  }
+
+  .resume-item-title {
+    @apply font-semibold text-slate-900;
+  }
+
+  .resume-item-meta {
+    @apply text-[12px] text-slate-500;
+  }
+
+  .resume-item-sub {
+    @apply text-[12px] text-slate-600;
+  }
+
+  .resume-bullets {
+    @apply mt-1 list-disc space-y-0.5 pl-5 text-slate-700;
+  }
+
+  .tpl-classico .resume-header {
+    @apply border-b-2 border-navy pb-4 text-center;
+  }
+
+  .tpl-classico .resume-contacts {
+    @apply justify-center;
+  }
+
+  .tpl-classico .resume-heading {
+    @apply border-b-0 pb-0;
+  }
+
+  .tpl-moderno {
+    border-top: 6px solid theme("colors.brand.DEFAULT");
+  }
+
+  .tpl-moderno .resume-heading {
+    @apply border-b-0 pb-0 text-brand;
+  }
+
+  .tpl-moderno .resume-section {
+    @apply border-l-2 border-accent pl-4;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm 15mm;
+  }
+
+  html,
+  body {
+    @apply bg-white;
+  }
+
+  .resume-frame {
+    height: auto !important;
+  }
+
+  .resume-sheet {
+    width: auto;
+    min-height: auto;
+    padding: 0;
+    box-shadow: none;
+    transform: none !important;
+    margin: 0 !important;
+  }
+
+  .tpl-moderno {
+    border-top: 0;
+  }
+
+  .resume-empty {
+    display: none;
+  }
+}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block structured_data %}
+<script type="application/ld+json">
+  {{ {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": app_name,
+    "url": base_url ~ "/",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web",
+    "inLanguage": "pt-BR",
+    "isAccessibleForFree": true,
+    "offers": {"@type": "Offer", "price": "0", "priceCurrency": "BRL"}
+  } | tojson }}
+</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/resume.js" defer></script>
+{% endblock %}
+
+{% block content %}
+{% include "components/resume_builder.html" %}
+{% endblock %}

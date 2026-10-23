@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="shell max-w-3xl py-14">
+  <h1 class="text-3xl font-extrabold tracking-tight">Privacidade</h1>
+  <div class="mt-6 space-y-4 text-base leading-7 text-navy/90">
+    <p>O rascunho do currículo, a descrição da vaga e a conversa com o assistente ficam no armazenamento local do navegador (localStorage), apenas neste dispositivo. O botão <strong>Limpar</strong> apaga esses dados neste navegador. Você também pode limpar os dados do site no próprio navegador.</p>
+    <p>O PDF é gerado pela função de impressão do próprio navegador, sem passar pelo servidor.</p>
+    <p>Se você usar o assistente da vaga, a descrição da vaga, a sua mensagem e estas partes do currículo são enviadas ao servidor e a um serviço de inteligência artificial para gerar o diagnóstico e a sugestão: cargo ou objetivo, resumo, cargo, empresa e descrição de cada experiência, e habilidades. Nome, e-mail, telefone, cidade, LinkedIn, site, datas, formação, idiomas e cursos não entram nesse envio. Nada é gravado no servidor. A resposta pode incluir uma estimativa de compatibilidade; essa nota não é a pontuação de um sistema de triagem nem garantia de entrevista. A sugestão só altera o currículo se você clicar em <strong>Aplicar no currículo</strong>.</p>
+    <p>O servidor registra apenas dados técnicos de acesso, como endereço IP e páginas visitadas, necessários para manter o serviço funcionando e seguro.</p>
+    {% if contact_email %}
+      <p>Dúvidas: <a class="font-medium text-brand hover:underline" href="mailto:{{ contact_email }}">{{ contact_email }}</a>.</p>
+    {% endif %}
+  </div>
+  <p class="mt-8"><a class="btn-primary" href="/">Voltar ao criador</a></p>
+</section>
+{% endblock %}

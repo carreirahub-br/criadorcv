@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ meta_title | default(app_name) }}</title>
+    <meta name="description" content="{{ meta_description | default('Crie um currículo profissional gratuito.') }}">
+    <link rel="canonical" href="{{ canonical_url }}">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:site_name" content="{{ app_name }}">
+    <meta property="og:title" content="{{ meta_title | default(app_name) }}">
+    <meta property="og:description" content="{{ meta_description | default('Crie um currículo profissional gratuito.') }}">
+    <meta property="og:url" content="{{ canonical_url }}">
+    <meta property="og:image" content="{{ base_url }}/static/images/og-cover.svg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="/static/images/logo.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="/static/css/app.css">
+    {% block structured_data %}{% endblock %}
+  </head>
+  <body class="flex min-h-screen flex-col bg-canvas text-navy">
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+    <header class="sticky top-0 z-40 border-b border-slate-100 bg-white/95 backdrop-blur print:hidden">
+      <div class="shell flex items-center justify-between gap-4 py-3">
+        <a href="/" class="flex items-center gap-2.5 rounded-lg" aria-label="Criador de currículo — início">
+          <img src="/static/images/logo.svg" alt="" width="36" height="36">
+          <span class="text-lg font-extrabold tracking-tight">Criador de <span class="text-brand">currículo</span></span>
+        </a>
+        <a class="text-sm font-medium text-navy/80 hover:text-brand" href="/privacidade">Privacidade</a>
+      </div>
+    </header>
+    <main id="conteudo" class="flex-1">
+      {% block content %}{% endblock %}
+    </main>
+    <footer class="border-t border-slate-200 bg-white print:hidden">
+      <div class="shell flex flex-col gap-2 py-6 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
+        <p>Criador de currículo. Ferramenta gratuita.</p>
+        <p>O rascunho fica neste navegador.</p>
+      </div>
+    </footer>
+    {% block scripts %}{% endblock %}
+    <script src="/static/js/alpine.min.js" defer></script>
+  </body>
+</html>

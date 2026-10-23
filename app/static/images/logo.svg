@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40" role="img" aria-labelledby="logoTitle">
+  <title id="logoTitle">Criador de currículo</title>
+  <rect width="40" height="40" rx="10" fill="#082653"/>
+  <circle cx="20" cy="20" r="4.2" fill="#10D99A"/>
+  <circle cx="11" cy="12.5" r="2.4" fill="#087CF5"/>
+  <circle cx="29.5" cy="13" r="2.4" fill="#FFFFFF"/>
+  <circle cx="12.5" cy="28" r="2.4" fill="#FFFFFF"/>
+  <circle cx="28.5" cy="27.5" r="2.4" fill="#087CF5"/>
+  <path d="M14.6 14.2L17.4 17.6M25.8 14.6L22.6 17.6M14.8 26.2L17.6 22.6M26.6 25.8L22.8 22.6" fill="none" stroke="#9EC6F5" stroke-width="1.6" stroke-linecap="round"/>
+</svg>
