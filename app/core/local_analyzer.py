@@ -125,9 +125,21 @@ def analyze_locally(body: ChatRequest) -> dict[str, Any]:
     if not resume.summary:
         adjustments.append("Adicione um resumo profissional objetivo logo no topo do currículo.")
     if resume.experiences:
-        adjustments.append(
-            "Nas experiências, destaque resultados mensuráveis e ferramentas usadas no dia a dia."
-        )
+        unrelated = []
+        for exp in resume.experiences:
+            exp_norm = _normalize(f"{exp.role} {exp.company} {exp.description}")
+            if job_keywords and not any(_normalize(kw) in exp_norm for kw in job_keywords):
+                unrelated.append(exp.role or exp.company or "uma experiência")
+        if unrelated:
+            adjustments.append(
+                "Experiência(s) sem relação direta com as palavras-chave da vaga (considere remover para deixar o currículo mais focado): "
+                + ", ".join(unrelated)
+                + "."
+            )
+        else:
+            adjustments.append(
+                "Nas experiências, destaque resultados mensuráveis e ferramentas usadas no dia a dia."
+            )
 
     reply_lines = [
         f"Análise ATS local (aderência estimada: {score}% — {level}).",

@@ -13,6 +13,9 @@ WEBSITE_RE = re.compile(r"https?://(?!.*linkedin\.com)[^\s,;)]+", re.IGNORECASE)
 PHONE_RE = re.compile(r"(?:\+?\d{1,3}[\s.-]?)?(?:\(?\d{2}\)?[\s.-]?)?\d{4,5}[\s.-]?\d{4}")
 YEAR_RE = re.compile(r"\b(19\d{2}|20\d{2})\b")
 BULLET_RE = re.compile(r"^[\s•●▪◦‣\-–—*]+")
+CITY_UF_RE = re.compile(
+    r"\b([A-ZÀ-Ÿ][A-Za-zÀ-ÿ\s]{2,35})\s*(?:[-–—,/]|\()\s*(AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO)\)?\b"
+)
 
 SECTION_ALIASES: dict[str, set[str]] = {
     "summary": {
@@ -201,8 +204,36 @@ def _parse_education(lines: list[str]) -> list[dict[str, str]]:
     return items
 
 
-def _parse_experiences(lines: list[str]) -> list[dict[str, Any]]:
+DATE_LINE_RE = re.compile(
+    r"(?:jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez|\d{2}/\d{4}|19\d{2}|20\d{2})\s*[-–—a/]+\s*(?:atual|presente|atualmente|present|jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez|\d{2}/\d{4}|19\d{2}|20\d{2})",
+    re.IGNORECASE,
+)
+
+
+def _split_experience_blocks(lines: list[str]) -> list[list[str]]:
     blocks = _split_blocks(lines)
+    if len(blocks) > 2:
+        return blocks
+    # Se o PDF não tiver linhas em branco entre experiências, divide por cabeçalhos de cargo/empresa ou datas
+    flat = [line.strip() for line in lines if line.strip()]
+    result: list[list[str]] = []
+    current: list[str] = []
+    for line in flat:
+        is_bullet = bool(re.match(r"^[•●▪◦‣\-–—*]\s+", line))
+        has_sep = bool(re.search(r"\s[-–—|@]\s", line)) and not is_bullet and len(line) < 90
+        has_date = bool(DATE_LINE_RE.search(line)) and len(line) < 90
+        if current and (has_sep or has_date) and len(current) >= 2:
+            result.append(current)
+            current = [line]
+        else:
+            current.append(line)
+    if current:
+        result.append(current)
+    return result
+
+
+def _parse_experiences(lines: list[str]) -> list[dict[str, Any]]:
+    blocks = _split_experience_blocks(lines)
     items: list[dict[str, Any]] = []
     for block in blocks:
         first = BULLET_RE.sub("", block[0]).strip()
@@ -213,14 +244,25 @@ def _parse_experiences(lines: list[str]) -> list[dict[str, Any]]:
         if not company and rest and len(rest[0]) < 70 and not rest[0].startswith(("•", "-", "*")):
             company = rest[0]
             rest = rest[1:]
+        city = ""
+        cleaned_rest: list[str] = []
+        for line in rest:
+            stripped = BULLET_RE.sub("", line).strip()
+            if not stripped:
+                continue
+            city_match = CITY_UF_RE.search(stripped)
+            if not city and city_match and len(stripped) < 60:
+                city = f"{city_match.group(1).strip()} - {city_match.group(2)}"
+                continue
+            cleaned_rest.append(stripped)
         joined_norm = _normalize(" ".join(block))
         current = any(w in joined_norm for w in ("atual", "presente", "atualmente", "present"))
-        description = "\n".join(BULLET_RE.sub("", line).strip() for line in rest if line.strip())
+        description = "\n".join(cleaned_rest)
         items.append(
             {
                 "role": role,
                 "company": company,
-                "city": "",
+                "city": city,
                 "start": "",
                 "end": "",
                 "current": current,

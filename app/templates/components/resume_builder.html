@@ -231,7 +231,7 @@
                       </li>
                       <li x-show="message.patch.summary">
                         <p class="font-medium">Resumo</p>
-                        <p class="mt-1 whitespace-pre-wrap" x-text="message.patch.summary || ''"></p>
+                        <textarea class="input mt-1 min-h-[5rem] text-sm" x-model="message.patch.summary" aria-label="Resumo sugerido"></textarea>
                       </li>
                       <template x-for="item in (message.patch.experiences || [])" :key="item.index">
                         <li>
