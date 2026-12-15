@@ -14,6 +14,9 @@ class Settings(BaseSettings):
     openai_api_key: str = ""
     openai_model: str = "gpt-4o-mini"
     openai_base_url: str = "https://api.openai.com/v1"
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-3.5-flash-lite"
+    gemini_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai"
     assistant_rate_limit: int = 20
     assistant_rate_window: int = 600
 
@@ -23,7 +26,7 @@ class Settings(BaseSettings):
 
     @property
     def assistant_enabled(self) -> bool:
-        return bool(self.openai_api_key.strip())
+        return bool(self.openai_api_key.strip() or self.gemini_api_key.strip())
 
     @property
     def base_url(self) -> str:

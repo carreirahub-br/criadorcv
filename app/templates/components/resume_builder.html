@@ -47,11 +47,50 @@
         <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-canvas">
           <div class="h-full rounded-full bg-accent transition-all" :style="'width:' + progress + '%'"></div>
         </div>
+        <p class="mt-2 text-xs text-amber-700" x-show="missingFields.length">
+          <span class="font-medium">Falta preencher:</span>
+          <span x-text="missingFields.join(', ')"></span>
+        </p>
         <p class="mt-2 text-xs text-muted" aria-live="polite">
           <template x-if="storageError"><span class="text-red-700">Não foi possível salvar neste navegador (modo privado ou armazenamento cheio). Exporte o PDF antes de sair.</span></template>
           <template x-if="!storageError && savedAt"><span x-text="'Rascunho salvo neste navegador às ' + savedAt"></span></template>
           <template x-if="!storageError && !savedAt"><span>As alterações são salvas automaticamente neste navegador.</span></template>
         </p>
+      </div>
+
+      <div
+        class="rounded-card border-2 border-dashed p-4 transition-colors"
+        :class="pdfDragOver ? 'border-brand bg-brand/5' : 'border-slate-300 bg-white'"
+        @dragover.prevent="pdfDragOver = true"
+        @dragleave.prevent="pdfDragOver = false"
+        @drop.prevent="handlePdfDrop($event)"
+      >
+        <input
+          type="file"
+          accept="application/pdf,.pdf"
+          class="sr-only"
+          x-ref="pdfInput"
+          @change="handlePdfSelect($event)"
+        />
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p class="text-sm font-semibold">Importar currículo em PDF</p>
+            <p class="mt-0.5 text-xs text-muted">
+              Arraste seu PDF aqui ou clique no botão para preencher os campos automaticamente. Depois você pode revisar e editar tudo ao lado.
+            </p>
+          </div>
+          <button
+            type="button"
+            class="btn-ghost shrink-0 border border-slate-200"
+            :disabled="pdfBusy"
+            @click="$refs.pdfInput.click()"
+          >
+            <span x-show="!pdfBusy">Selecionar PDF</span>
+            <span x-show="pdfBusy">Lendo PDF...</span>
+          </button>
+        </div>
+        <p class="mt-2 text-xs text-red-700" x-show="pdfError" x-text="pdfError" role="alert"></p>
+        <p class="mt-2 text-xs text-emerald-700" x-show="pdfStatus" x-text="pdfStatus" aria-live="polite"></p>
       </div>
 
       <details class="group rounded-card border border-slate-200 bg-white" open>
@@ -82,8 +121,9 @@
             <template x-for="(message, index) in messages" :key="index">
               <div class="rounded-xl px-3 py-2 text-sm" :class="message.role === 'user' ? 'ml-8 bg-navy text-white' : 'mr-8 border border-slate-200 bg-white'">
                 <p class="sr-only" x-text="message.role === 'user' ? 'Você' : 'Assistente'"></p>
-                <p class="whitespace-pre-wrap break-words" x-text="message.content"></p>
-                <template x-if="message.role === 'assistant' && message.analysis">
+                <p class="whitespace-pre-wrap break-words" x-show="message.role === 'user'" x-text="message.content"></p>
+                <p class="text-xs text-muted" x-show="message.role === 'assistant' && !message.patch">Sugestão pronta. Confira os campos abaixo ou envie outra orientação.</p>
+                <template x-if="false && message.role === 'assistant' && message.analysis">
                   <div class="mt-3 space-y-3 border-t border-slate-100 pt-3">
                     <div x-show="message.analysis.limitacoes && message.analysis.limitacoes.length">
                       <p class="text-xs font-semibold uppercase tracking-wide text-muted">Limitações</p>
@@ -191,7 +231,7 @@
                       </li>
                       <li x-show="message.patch.summary">
                         <p class="font-medium">Resumo</p>
-                        <p class="mt-1 whitespace-pre-wrap" x-text="message.patch.summary || ''"></p>
+                        <textarea class="input mt-1 min-h-[5rem] text-sm" x-model="message.patch.summary" aria-label="Resumo sugerido"></textarea>
                       </li>
                       <template x-for="item in (message.patch.experiences || [])" :key="item.index">
                         <li>

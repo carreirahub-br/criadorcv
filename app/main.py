@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.responses import PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 
@@ -13,6 +13,8 @@ from app.core.assistant import (
     origin_allowed,
 )
 from app.core.config import get_settings
+from app.core.local_analyzer import analyze_locally
+from app.core.pdf_parser import PdfParseError, parse_resume_pdf
 from app.core.templating import templates
 
 settings = get_settings()
@@ -30,6 +32,7 @@ def resume_builder(request: Request):
         request,
         "pages/index.html",
         {
+            "assistant_enabled": True,
             "meta_title": "Criar currículo grátis",
             "meta_description": (
                 "Monte um currículo profissional gratuito, com pré-visualização em tempo real "
@@ -59,11 +62,6 @@ async def chat(body: ChatRequest, request: Request) -> dict[str, object]:
     host = request.headers.get("host", "")
     if not origin_allowed(request.headers.get("origin"), host):
         raise HTTPException(status_code=403, detail="Origem não permitida.")
-    if not settings.assistant_enabled:
-        raise HTTPException(
-            status_code=503,
-            detail="O assistente não está configurado neste servidor.",
-        )
     if not has_context(body):
         raise HTTPException(
             status_code=422,
@@ -71,6 +69,8 @@ async def chat(body: ChatRequest, request: Request) -> dict[str, object]:
                 "Cole a descrição da vaga ou preencha cargo, resumo, experiência ou habilidades."
             ),
         )
+    if not settings.assistant_enabled:
+        return analyze_locally(body)
     client_host = request.client.host if request.client else "local"
     if not limiter.allow(
         client_host,
@@ -83,7 +83,33 @@ async def chat(body: ChatRequest, request: Request) -> dict[str, object]:
         )
     try:
         return await ask_assistant(body, settings)
-    except AssistantError as exc:
+    except AssistantError:
+        return analyze_locally(body)
+
+
+MAX_PDF_BYTES = 5 * 1024 * 1024
+
+
+@app.post("/api/parse-pdf", include_in_schema=False)
+async def parse_pdf(request: Request, file: UploadFile = File(...)) -> dict[str, object]:
+    host = request.headers.get("host", "")
+    if not origin_allowed(request.headers.get("origin"), host):
+        raise HTTPException(status_code=403, detail="Origem não permitida.")
+
+    filename = (file.filename or "").lower()
+    content_type = (file.content_type or "").lower()
+    if not filename.endswith(".pdf") and content_type != "application/pdf":
+        raise HTTPException(status_code=422, detail="Envie um arquivo no formato PDF.")
+
+    data = await file.read()
+    if not data:
+        raise HTTPException(status_code=422, detail="O arquivo PDF está vazio.")
+    if len(data) > MAX_PDF_BYTES:
+        raise HTTPException(status_code=413, detail="O arquivo PDF deve ter no máximo 5 MB.")
+
+    try:
+        return parse_resume_pdf(data)
+    except PdfParseError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
 
 
