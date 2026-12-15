@@ -147,13 +147,13 @@ class ChatRequest(BaseModel):
     def clip_job(cls, value: object) -> str:
         if not isinstance(value, str):
             return ""
-        return value.strip()[:8000]
+        return value.strip()[:16000]
 
     @field_validator("messages", mode="before")
     @classmethod
     def limit_messages(cls, value: object) -> object:
-        if not isinstance(value, list):
-            return []
+        if not isinstance(value, list) or not value:
+            return [{"role": "user", "content": "Analise meu currículo para esta vaga."}]
         return value[-20:]
 
     @model_validator(mode="after")
@@ -565,15 +565,24 @@ async def ask_assistant(request: ChatRequest, settings: Settings) -> dict[str, o
     if not settings.assistant_enabled:
         raise AssistantError(503, "O assistente não está configurado neste servidor.")
 
+    if settings.openai_api_key.strip():
+        api_key = settings.openai_api_key.strip()
+        model = settings.openai_model
+        base_url = settings.openai_base_url
+    else:
+        api_key = settings.gemini_api_key.strip()
+        model = settings.gemini_model
+        base_url = settings.gemini_base_url
+
     payload = {
-        "model": settings.openai_model,
+        "model": model,
         "temperature": 0.2,
         "max_tokens": 4000,
         "response_format": {"type": "json_object"},
         "messages": build_messages(request),
     }
-    headers = {"Authorization": f"Bearer {settings.openai_api_key.strip()}"}
-    url = settings.openai_base_url.rstrip("/") + "/chat/completions"
+    headers = {"Authorization": f"Bearer {api_key}"}
+    url = base_url.rstrip("/") + "/chat/completions"
 
     try:
         async with httpx.AsyncClient(timeout=httpx.Timeout(60.0), follow_redirects=False) as client:

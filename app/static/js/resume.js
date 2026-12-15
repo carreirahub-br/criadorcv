@@ -101,6 +101,10 @@
         chatInput: "",
         chatError: "",
         chatBusy: false,
+        pdfBusy: false,
+        pdfDragOver: false,
+        pdfError: "",
+        pdfStatus: "",
         assistantEnabled: false,
         assistantTimer: null,
         scale: 1,
@@ -453,6 +457,75 @@
           window.print();
         },
 
+        handlePdfDrop: function (event) {
+          this.pdfDragOver = false;
+          var files = event.dataTransfer && event.dataTransfer.files;
+          if (files && files.length) {
+            this.uploadPdf(files[0]);
+          }
+        },
+
+        handlePdfSelect: function (event) {
+          var files = event.target && event.target.files;
+          if (files && files.length) {
+            this.uploadPdf(files[0]);
+          }
+          if (event.target) event.target.value = "";
+        },
+
+        uploadPdf: async function (file) {
+          if (!file) return;
+          this.pdfError = "";
+          this.pdfStatus = "";
+          if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+            this.pdfError = "Selecione um arquivo no formato PDF.";
+            return;
+          }
+          this.pdfBusy = true;
+          try {
+            var form = new FormData();
+            form.append("file", file);
+            var response = await fetch("/api/parse-pdf", {
+              method: "POST",
+              body: form,
+            });
+            var payload = await response.json().catch(function () { return {}; });
+            if (!response.ok) {
+              this.pdfError = payload.detail || "Não foi possível ler o PDF.";
+              return;
+            }
+            if (payload.personal && typeof payload.personal === "object") {
+              Object.keys(this.data.personal).forEach(function (key) {
+                if (payload.personal[key]) {
+                  this.data.personal[key] = payload.personal[key];
+                }
+              }, this);
+            }
+            if (payload.summary) this.data.summary = payload.summary;
+            if (Array.isArray(payload.experiences) && payload.experiences.length) {
+              this.data.experiences = payload.experiences;
+            }
+            if (Array.isArray(payload.education) && payload.education.length) {
+              this.data.education = payload.education;
+            }
+            if (Array.isArray(payload.skills) && payload.skills.length) {
+              this.data.skills = payload.skills;
+            }
+            if (Array.isArray(payload.languages) && payload.languages.length) {
+              this.data.languages = payload.languages;
+            }
+            if (Array.isArray(payload.courses) && payload.courses.length) {
+              this.data.courses = payload.courses;
+            }
+            this.scheduleSave();
+            this.pdfStatus = "Currículo importado! Confira os campos e a pré-visualização ao lado para ajustar o que precisar.";
+          } catch (error) {
+            this.pdfError = "Erro de conexão ao enviar o PDF.";
+          } finally {
+            this.pdfBusy = false;
+          }
+        },
+
         period: function (start, end, current) {
           var from = formatMonth(start);
           var to = current ? "atual" : formatMonth(end);
@@ -489,6 +562,19 @@
           ];
           var done = checks.filter(Boolean).length;
           return Math.round((done / checks.length) * 100);
+        },
+
+        get missingFields() {
+          var d = this.data;
+          var missing = [];
+          if (!d.personal.name) missing.push("Nome completo");
+          if (!d.personal.title) missing.push("Cargo / objetivo");
+          if (!d.personal.email && !d.personal.phone) missing.push("E-mail ou telefone");
+          if (!d.summary) missing.push("Resumo profissional");
+          if (!d.experiences.length) missing.push("Experiência profissional");
+          if (!d.education.length) missing.push("Formação acadêmica");
+          if (!d.skills.length) missing.push("Habilidades");
+          return missing;
         },
 
         get isEmpty() {
